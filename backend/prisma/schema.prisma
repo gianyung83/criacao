@@ -1,0 +1,173 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  SUPERADMIN
+  ADMIN
+  MANAGER
+  OPERATOR
+  VIEWER
+}
+
+enum Provider {
+  GROQ
+  OPENAI
+  META_WHATSAPP_CLOUD
+  SMTP
+  WEBHOOK
+  N8N
+  ZAPIER
+  GOOGLE_CALENDAR
+  GOOGLE_DRIVE
+  STRIPE
+  SLACK
+  SENTRY
+}
+
+enum IntegrationTestStatus {
+  OK
+  FAIL
+  NEEDS_OAUTH
+  NOT_TESTED
+}
+
+enum ConversationStatus {
+  NOVO
+  INTERESSE
+  QUALIFICADO
+  PROPOSTA
+  FECHADO
+  OUTRO
+}
+
+enum MessageDirection {
+  IN
+  OUT
+}
+
+model Tenant {
+  id             String           @id
+  companyName    String
+  isMaster       Boolean          @default(false)
+  parentTenantId String?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  settings       TenantSettings?
+  users          User[]
+  leads          Lead[]
+  pipeline       PipelineStage[]
+  integrations   TenantIntegration[]
+  conversations  Conversation[]
+  messages       Message[]
+}
+
+model TenantSettings {
+  id                  String   @id @default(cuid())
+  tenantId            String   @unique
+  companyName         String
+  companyLegalName    String?
+  cnpj                String?
+  timezone            String   @default("America/Sao_Paulo")
+  language            String   @default("pt-BR")
+  currency            String   @default("BRL")
+  brandingPrimaryColor String  @default("#6D28D9")
+  logoUrl             String?
+  defaultLeadStatus   String   @default("Novo")
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+  tenant              Tenant   @relation(fields: [tenantId], references: [id])
+}
+
+model TenantIntegration {
+  id             String                @id @default(cuid())
+  tenantId       String
+  provider       Provider
+  isEnabled      Boolean               @default(false)
+  configJson     String
+  lastTestStatus IntegrationTestStatus @default(NOT_TESTED)
+  lastTestMessage String?
+  lastTestAt     DateTime?
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+  tenant         Tenant                @relation(fields: [tenantId], references: [id])
+  @@unique([tenantId, provider])
+}
+
+model User {
+  id           String   @id @default(cuid())
+  tenantId     String
+  name         String
+  email        String
+  passwordHash String
+  role         Role
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  tenant       Tenant   @relation(fields: [tenantId], references: [id])
+  @@unique([tenantId, email])
+}
+
+model Lead {
+  id        String   @id @default(cuid())
+  tenantId  String
+  name      String
+  phone     String?
+  email     String?
+  source    String?
+  status    String
+  notes     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  tenant    Tenant   @relation(fields: [tenantId], references: [id])
+  @@index([tenantId])
+}
+
+model PipelineStage {
+  id        String   @id @default(cuid())
+  tenantId  String
+  name      String
+  order     Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  tenant    Tenant   @relation(fields: [tenantId], references: [id])
+  @@unique([tenantId, order])
+}
+
+model Conversation {
+  id                String             @id @default(cuid())
+  tenantId          String
+  chatId            String
+  title             String
+  status            ConversationStatus @default(NOVO)
+  assignedTo        String?
+  lastMessageAt     DateTime?
+  aiReplyDraft      String?
+  aiIntent          String?
+  aiSuggestedStatus String?
+  aiNeedsHuman      Boolean            @default(false)
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  tenant            Tenant             @relation(fields: [tenantId], references: [id])
+  messages          Message[]
+  @@unique([tenantId, chatId])
+}
+
+model Message {
+  id             String           @id @default(cuid())
+  tenantId       String
+  conversationId String
+  chatId         String
+  direction      MessageDirection
+  from           String?
+  to             String?
+  body           String
+  createdAt      DateTime @default(now())
+  tenant         Tenant   @relation(fields: [tenantId], references: [id])
+  conversation   Conversation @relation(fields: [conversationId], references: [id])
+  @@index([tenantId, createdAt])
+}

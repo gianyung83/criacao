@@ -1,0 +1,109 @@
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  background: #f5f5f9;
+  color: #1f2937;
+}
+
+.app {
+  min-height: 100vh;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #111827;
+  color: white;
+  padding: 12px 20px;
+}
+
+.nav-links a {
+  color: white;
+  margin-right: 12px;
+  text-decoration: none;
+}
+
+.nav-brand {
+  font-weight: bold;
+}
+
+.panel {
+  background: white;
+  margin: 20px;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+label {
+  display: block;
+  margin-bottom: 10px;
+}
+
+input, select {
+  display: block;
+  padding: 8px;
+  margin-top: 4px;
+  width: 100%;
+}
+
+.btn {
+  background: #6d28d9;
+  color: white;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+.btn.small {
+  margin-left: 8px;
+  padding: 6px 10px;
+}
+
+.error {
+  color: #b91c1c;
+}
+
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.tab {
+  padding: 6px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: #f9fafb;
+}
+
+.tab.active {
+  background: #6d28d9;
+  color: white;
+}
+
+.card {
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.qr {
+  max-width: 200px;
+  display: block;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+}
